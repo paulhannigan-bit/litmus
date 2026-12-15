@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Test any PRD, prototype or eval plan against 60 expert standards before anyone else reads it.">
+<meta name="description" content="Test any PRD, prototype or eval plan against 61 expert standards before anyone else reads it.">
 <title>Litmus</title>
 <meta name="turnstile-sitekey" content="0x4AAAAAAGT0IfKy5bfbJ46M">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -91,7 +91,7 @@ textarea { width: 100%; min-height: 380px; resize: vertical; font: 13px/1.6 var(
 .human-check { min-height: 0; }
 .status.err { color: var(--pen); }
 
-.report { padding: 22px; display: grid; gap: 26px; }
+.report { padding: 22px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
 .example-flag { font: 600 11px var(--body); letter-spacing: .09em; text-transform: uppercase; color: var(--part); background: var(--part-soft); padding: 4px 8px; border-radius: 4px; justify-self: start; }
 .verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; }
 .gauge { width: 116px; }
@@ -119,12 +119,21 @@ h2 small { font: 400 13px var(--body); color: var(--muted); }
 ul.clean { list-style: none; margin: 0; padding: 0; }
 
 .fixes { display: grid; gap: 14px; counter-reset: fix; }
+.aicheck { display: grid; gap: 16px; }
+.aicheck li { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.aicheck p { margin: 0; }
+.aicheck .crit { font-weight: 600; }
+.aicheck .wrong { color: var(--muted); margin-top: 4px; }
+.aicheck .wrong q { font-style: italic; color: var(--ink); }
+.aicheck .do { margin-top: 6px; }
+.ai-score { font-variant-numeric: tabular-nums; }
 .fix { border-left: 3px solid var(--pen); padding: 2px 0 2px 16px; display: grid; gap: 8px; }
 .fix h3 { margin: 0; font: 600 16px/1.35 var(--body); }
 .fix .wrong { color: var(--muted); margin: 0; }
 .fix .wrong q, .ev q { font-style: italic; color: var(--ink); }
-.fix .do { margin: 0; background: var(--bg); border-radius: 6px; padding: 10px 12px; }
-.fix .do::before { content: "Fix  "; font: 600 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--pen); }
+.fix .do { margin: 0; }
+.fix .do, .aicheck .do { background: var(--bg); border-radius: 6px; padding: 10px 12px; }
+.fix .do::before, .aicheck .do::before { content: "Fix  "; font: 600 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--pen); }
 .source { display: grid; gap: 6px; font-size: 13.5px; margin: 0; }
 .source blockquote { margin: 0; color: var(--ink); }
 .source blockquote::before { content: "\201C"; } .source blockquote::after { content: "\201D"; }
@@ -213,7 +222,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; margi
   .print-head .m { font: 10pt var(--body); color: var(--muted); }
   .print-head a { color: inherit; }
   .print-link { display: inline; font: 600 9.5pt var(--body); color: var(--pen); text-decoration: underline; }
-  article.fix, figure.source, tr, .verdict { break-inside: avoid; }
+  article.fix, .aicheck li, figure.source, tr, .verdict { break-inside: avoid; }
   h2 { break-after: avoid; }
   .tablewrap { overflow: visible !important; }
   .bar i { transition: none !important; }
@@ -231,10 +240,10 @@ details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; margi
 
   <section class="hero">
     <h1>Know if your PM draft is <em>good enough</em> before anyone else reads it.</h1>
-    <p class="lede">Litmus tests your PRD, prototype or eval plan against 60 standards set by product leaders, tells you whether it passes, and gives you the fixes that matter most. It works on any draft, however it was written, and it&rsquo;s built to catch the generic filler that AI makes so easy to produce.</p>
+    <p class="lede">Litmus tests your PRD, prototype or eval plan against 61 standards set by product leaders, tells you whether it passes, and gives you the fixes that matter most. It works on any draft, however it was written, and it&rsquo;s built to catch the generic filler that AI makes so easy to produce.</p>
     <div class="ctas">
       <button class="run" id="cta-test">Test a draft</button>
-      <button class="ghost" id="cta-lib">See the 60 standards</button>
+      <button class="ghost" id="cta-lib">See the 61 standards</button>
     </div>
   </section>
 
@@ -247,7 +256,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; margi
     <div class="step">
       <span class="n">02 &middot; TEST</span>
       <h2>It&rsquo;s checked against expert standards</h2>
-      <p>20 standards for each kind of document, drawn from interviews with 52 product leaders. That includes the ones that catch generic filler, the mistake AI drafts make most.</p>
+      <p>At least 20 standards for each kind of document, drawn from interviews with 52 product leaders. PRDs for AI features are also checked on how you&rsquo;ll know the AI works.</p>
     </div>
     <div class="step">
       <span class="n">03 &middot; FIX</span>
@@ -425,6 +434,12 @@ details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; margi
     const results = (rep.results || []).filter((r) => BYID[r.id] && BYID[r.id].artifact === rep.artifact);
     return { results, ...judge(results) };
   };
+  // Null unless the draft is a PRD for an AI feature (results saved before this check existed have none).
+  const aiCheck = (rep) => {
+    const results = rep.artifact === "prd" ? (rep.ai_results || []).filter((r) => BYID[r.id] && BYID[r.id].ai_prd) : [];
+    return results.length ? { results, ...score(results) } : null;
+  };
+  const hearFrom = (c) => `Hear from ${c.guests[0]}${c.guests.length > 1 ? ` + ${c.guests.length - 1}` : ""}`;
   const draftTitle = (text) => {
     const line = (text.split("\n").find((l) => l.trim()) || "").replace(/^[#\s*_>-]+/, "").trim();
     return line.slice(0, 90) || "Untitled draft";
@@ -459,6 +474,18 @@ details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; margi
         L.push(c.sources.length > 1 ? "**What the experts say:**" : "**What the expert says:**", "");
         for (const s of c.sources.slice(0, 2)) L.push(`> "${oneLine(s.quote)}"`, `> \u2014 ${s.speaker}, ${niceDate(s.date)} \u00b7 [play from ${shortTs(s.ts)}](${s.clip})`, "");
       });
+    }
+    const ai = aiCheck(rep);
+    if (ai) {
+      L.push(`## AI feature check: ${ai.got} / ${ai.n}`, "", "_How you'll know the AI works. Scored separately from the verdict above._", "");
+      for (const r of ai.results) {
+        const c = BYID[r.id], s = c.sources[0];
+        L.push(`- **${VERDICT_LABEL[r.verdict]}**: ${c.criterion}`);
+        if (r.evidence) L.push(`  - Your draft: "${oneLine(r.evidence)}"`);
+        if (r.fix) L.push(`  - **Fix:** ${oneLine(r.fix)}`);
+        L.push(`  - "${oneLine(s.quote)}" \u2014 ${s.speaker}, ${niceDate(s.date)} \u00b7 [play from ${shortTs(s.ts)}](${s.clip})`);
+      }
+      L.push("");
     }
     const moved = results.filter((r) => BYID[r.id].era === "2026" && r.verdict === "misses");
     if (moved.length) {
@@ -525,7 +552,8 @@ details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; margi
         el("div", { class: "label", text: TYPE_NAME[rep.artifact] || rep.artifact }),
         el("p", { class: "v-title " + { pass: "ok", near: "near", fail: "fail" }[v.level], text: v.title }),
         v.note ? el("p", { class: "v-note", text: v.note }) : null,
-        el("p", { class: "v-reason", text: rep.summary || "" }))));
+        el("p", { class: "v-reason", text: rep.summary || "" }),
+        aiCheck(rep) ? el("p", { class: "v-note" }, `This PRD is for an AI feature, so it also gets an `, el("a", { href: "#ai-check", text: `AI feature check: ${aiCheck(rep).got} / ${aiCheck(rep).n}` }), ". It doesn\u2019t change the verdict.") : null)));
 
     if (slop.length) {
       const ul = el("ul", { class: "clean slop" });
@@ -553,6 +581,23 @@ details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; margi
       box.append(el("section", {}, el("h2", { text: "Fix these first" }), wrap));
     }
 
+    // A PRD for an AI feature is also tested on how the team will know the AI works. Scored on its own.
+    const ai = aiCheck(rep);
+    if (ai) {
+      const ul = el("ul", { class: "clean aicheck" });
+      for (const r of ai.results) {
+        const c = BYID[r.id], s = c.sources[0], url = safeUrl(s.clip);
+        ul.append(el("li", {}, el("span", { class: "pill " + r.verdict, text: VERDICT_LABEL[r.verdict] }),
+          el("div", {}, el("p", { class: "crit", text: c.criterion }),
+            r.evidence ? el("p", { class: "wrong" }, "Your draft: ", el("q", { text: r.evidence })) : null,
+            r.fix ? el("p", { class: "do", text: r.fix }) : null,
+            expertDetails(c.sources, hearFrom(c)),
+            url ? el("a", { class: "print-link", href: url, text: `${s.speaker}, ${niceDate(s.date)}: watch from ${shortTs(s.ts)} \u2197` }) : null)));
+      }
+      box.append(el("section", { id: "ai-check" },
+        el("h2", {}, "AI feature check ", el("span", { class: "ai-score", text: `${ai.got} / ${ai.n} ` }), el("small", { text: "how you\u2019ll know the AI works, scored separately" })), ul));
+    }
+
     const moved = results.filter((r) => BYID[r.id].era === "2026" && r.verdict === "misses");
     if (moved.length) {
       const ul = el("ul", { class: "clean moved" });
@@ -569,7 +614,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; margi
     const tb = el("tbody");
     for (const r of results) {
       const c = BYID[r.id];
-      const det = expertDetails(c.sources, c.guests.length > 1 ? `Hear from ${c.guests[0]} + ${c.guests.length - 1}` : `Hear from ${c.guests[0]}`);
+      const det = expertDetails(c.sources, hearFrom(c));
       tb.append(el("tr", {},
         el("td", { class: "c" }, el("div", { text: c.criterion }), det),
         el("td", {}, el("span", { class: "pill " + r.verdict, text: VERDICT_LABEL[r.verdict] || r.verdict })),
@@ -681,7 +726,8 @@ details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; margi
     }
     ctl = new AbortController();
     $("#stop").hidden = false;
-    // A draft is judged only against the standards for its type (20 each), even when Litmus detects the type.
+    // A draft is judged against the standards for its type, even when Litmus detects the type. A PRD for an
+    // AI feature gets a few extra checks, which Litmus only knows about once the test has run.
     const n = CRITERIA.filter((c) => c.artifact === (chosen === "auto" ? "prd" : chosen)).length;
     st.textContent = "";
     const stopProgress = startProgress(n);

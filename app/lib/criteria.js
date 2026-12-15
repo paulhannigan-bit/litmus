@@ -234,6 +234,7 @@ export default [
     "clip": "https://www.youtube.com/watch?v=ztN6bE_FuQQ&t=460s"
    }
   ],
+  "ai_prd": true,
   "guests": [
    "Daniel McKinnon",
    "Jayesh Govindarajan",
@@ -280,6 +281,7 @@ export default [
     "clip": "https://www.youtube.com/watch?v=ztN6bE_FuQQ&t=815s"
    }
   ],
+  "ai_prd": true,
   "guests": [
    "Ankur Goyal",
    "Daniel McKinnon",
@@ -336,6 +338,7 @@ export default [
     "clip": "https://www.youtube.com/watch?v=a9wO6GSAoGk&t=2246s"
    }
   ],
+  "ai_prd": true,
   "guests": [
    "Ankur Goyal",
    "Bryan Helmig",
@@ -509,6 +512,7 @@ export default [
     "clip": "https://www.youtube.com/watch?v=WVU7MCfFet4&t=5517s"
    }
   ],
+  "ai_prd": true,
   "guests": [
    "Ankit Shukla",
    "Ankur Goyal",
@@ -555,6 +559,7 @@ export default [
     "clip": "https://www.youtube.com/watch?v=PL7908aNeSE&t=1655s"
    }
   ],
+  "ai_prd": true,
   "guests": [
    "Ankit Shukla",
    "Mahesh Yadav"
@@ -798,6 +803,42 @@ export default [
   "guests": [
    "Daniel McKinnon",
    "Mahesh Yadav"
+  ]
+ },
+ {
+  "id": "eval_plan-held-out-test-set",
+  "artifact": "eval_plan",
+  "kind": "do",
+  "criterion": "Hold back a test set that nobody looks at while building, and use it for the launch decision instead of the examples the prompts were tuned on.",
+  "check": "Look for labelled examples split into a set used to develop prompts and a separate reserved set used only to test. Fails if one dataset is used both to tune the prompts and to decide whether to ship, or if test cases are reused as examples in the prompt.",
+  "slop_signal": false,
+  "era": "2025",
+  "sources": [
+   {
+    "speaker": "Shreya Shankar",
+    "file": "2025-07-11-hamel-shreya-podcast.md",
+    "date": "2025-07-11",
+    "ts": "00:35:15",
+    "seconds": 2115,
+    "youtube_url": "https://www.youtube.com/watch?v=g_3LJ2QBOQE",
+    "quote": "reserve that set and never, never look at it. Never look at it when you're developing your product, when you're developing your prompts",
+    "clip": "https://www.youtube.com/watch?v=g_3LJ2QBOQE&t=2115s"
+   },
+   {
+    "speaker": "Hamel Husain",
+    "file": "2025-07-11-hamel-shreya-podcast.md",
+    "date": "2025-07-11",
+    "ts": "00:33:42",
+    "seconds": 2022,
+    "youtube_url": "https://www.youtube.com/watch?v=g_3LJ2QBOQE",
+    "quote": "you have a test data set of cases that you want to do well on in your evals and you use the same data as few shot examples in your prompt",
+    "clip": "https://www.youtube.com/watch?v=g_3LJ2QBOQE&t=2022s"
+   }
+  ],
+  "ai_prd": true,
+  "guests": [
+   "Hamel Husain",
+   "Shreya Shankar"
   ]
  },
  {

@@ -4,7 +4,7 @@
 
 **▶ Try it live: [litmuspm.com](https://litmuspm.com)** (no sign-up, 3 free tests a day)
 
-Litmus tests a PRD, prototype or AI-feature eval plan against 60 standards set by 52 product leaders. It tells you
+Litmus tests a PRD, prototype or AI-feature eval plan against 61 standards set by 52 product leaders. It tells you
 whether the draft passes and which three fixes matter most. Each fix links to a clip of the expert who set the standard.
 
 It works on any draft, however it was written. It's built to catch the generic filler that AI makes so easy to produce,
@@ -14,8 +14,9 @@ but people write plenty of that too.
 
 1. **Paste.** A PRD or spec, an eval plan, or a prototype described by its screens or build prompt. Litmus works out
    which one it is.
-2. **Test.** The draft is checked against the 20 standards for that document type, including the ones that catch
-   generic filler, the mistake AI-written drafts make most.
+2. **Test.** The draft is checked against the 20 or so standards for that document type, including the ones that catch
+   generic filler, the mistake AI-written drafts make most. A PRD for an AI feature is also checked on six eval
+   standards, such as a held-out test set. That check is scored separately.
 3. **Fix.** You get:
    - a score against a 75% pass mark
    - a check for generic filler and AI slop
@@ -43,10 +44,10 @@ requires).
 
 1. `scripts/extract_passages.py` keeps expert turns (not the interviewer, not sponsor reads) that talk about the
    document type in evaluative terms.
-2. Each set was distilled into 20 standards. Each standard has a check, a `slop_signal` flag, the year it first came up,
+2. Each set was distilled into 20 or 21 standards. Each standard has a check, a `slop_signal` flag, the year it first came up,
    and 1 to 4 expert quotes.
 3. `scripts/verify_quotes.py` checks every quote word for word against what that expert said at that timestamp, and
-   drops anything that doesn't match. 177 of 180 passed. The 3 dropped quotes came from an episode where the
+   drops anything that doesn't match. 179 of 182 passed. The 3 dropped quotes came from an episode where the
    transcripts don't name the speaker.
 
 ```bash

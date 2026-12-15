@@ -4,7 +4,7 @@ The standalone version of Litmus. It does everything the Claude artifact does, a
 clip inline**, starting at the moment they make the point.
 
 ```
-public/        the site (index.html, the 60 standards, the example result)
+public/        the site (index.html, the 61 standards, the example result)
 functions/api/review.js  Cloudflare Pages function: POST /api/review
 wrangler.toml  Cloudflare Pages config
 api/review.js  Vercel serverless function: POST /api/review

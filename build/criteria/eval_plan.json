@@ -196,7 +196,8 @@
         "youtube_url": "https://www.youtube.com/watch?v=ztN6bE_FuQQ",
         "quote": "And now you have to measure how do you know if it's good? You know, it might be formatted right. It might have all the ingredients listed."
       }
-    ]
+    ],
+    "ai_prd": true
   },
   {
     "id": "eval_plan-evals-must-fail",
@@ -234,7 +235,8 @@
         "youtube_url": "https://www.youtube.com/watch?v=ztN6bE_FuQQ",
         "quote": "A typical good eval will have something like 25%, 50% success rate."
       }
-    ]
+    ],
+    "ai_prd": true
   },
   {
     "id": "eval_plan-use-real-production-data",
@@ -281,7 +283,8 @@
         "youtube_url": "https://www.youtube.com/watch?v=a9wO6GSAoGk",
         "quote": "those are really great pieces to kind of ground either evals on or build some scoring mechanisms on"
       }
-    ]
+    ],
+    "ai_prd": true
   },
   {
     "id": "eval_plan-suite-of-specific-evals",
@@ -424,7 +427,8 @@
         "youtube_url": "https://www.youtube.com/watch?v=WVU7MCfFet4",
         "quote": "We put that into a Golden's database to reinforce what's going well."
       }
-    ]
+    ],
+    "ai_prd": true
   },
   {
     "id": "eval_plan-explicit-thresholds",
@@ -462,7 +466,8 @@
         "youtube_url": "https://www.youtube.com/watch?v=PL7908aNeSE",
         "quote": "You're able to detect 80% of risk correctly. But your modification quality, the suggestions AI is making, is only 30% as good as a human would have done."
       }
-    ]
+    ],
+    "ai_prd": true
   },
   {
     "id": "eval_plan-eval-as-requirements",
@@ -662,6 +667,36 @@
         "quote": "it will go and run an automatic eval and suggest comparing to my ground truth here, which is my real values"
       }
     ]
+  },
+  {
+    "id": "eval_plan-held-out-test-set",
+    "artifact": "eval_plan",
+    "kind": "do",
+    "criterion": "Hold back a test set that nobody looks at while building, and use it for the launch decision instead of the examples the prompts were tuned on.",
+    "check": "Look for labelled examples split into a set used to develop prompts and a separate reserved set used only to test. Fails if one dataset is used both to tune the prompts and to decide whether to ship, or if test cases are reused as examples in the prompt.",
+    "slop_signal": false,
+    "era": "2025",
+    "sources": [
+      {
+        "speaker": "Shreya Shankar",
+        "file": "2025-07-11-hamel-shreya-podcast.md",
+        "date": "2025-07-11",
+        "ts": "00:35:15",
+        "seconds": 2115,
+        "youtube_url": "https://www.youtube.com/watch?v=g_3LJ2QBOQE",
+        "quote": "reserve that set and never, never look at it. Never look at it when you're developing your product, when you're developing your prompts"
+      },
+      {
+        "speaker": "Hamel Husain",
+        "file": "2025-07-11-hamel-shreya-podcast.md",
+        "date": "2025-07-11",
+        "ts": "00:33:42",
+        "seconds": 2022,
+        "youtube_url": "https://www.youtube.com/watch?v=g_3LJ2QBOQE",
+        "quote": "you have a test data set of cases that you want to do well on in your evals and you use the same data as few shot examples in your prompt"
+      }
+    ],
+    "ai_prd": true
   },
   {
     "id": "eval_plan-define-failure-handling",

@@ -7,21 +7,26 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import CRITERIA from "./criteria.js";
 const TYPES = ["prd", "prototype", "eval_plan"];
 const DEFAULT_MODEL = "claude-opus-5-5";
+// Eval standards that a PRD for an AI feature is also tested on. Scored separately from the PRD score.
+const AI_PRD_IDS = CRITERIA.filter((c) => c.ai_prd).map((c) => c.id);
 const MAX_DRAFT_CHARS = 60_000;
 
 export class ReviewError extends Error {
   constructor(code, message, status = 400) { super(message); this.code = code; this.status = status; }
 }
 
+const Result = z.object({
+  id: z.string(),
+  verdict: z.enum(["meets", "partly", "misses", "na"]),
+  evidence: z.string(),
+  fix: z.string(),
+});
 const Report = z.object({
   artifact: z.enum(TYPES),
   summary: z.string(),
-  results: z.array(z.object({
-    id: z.string(),
-    verdict: z.enum(["meets", "partly", "misses", "na"]),
-    evidence: z.string(),
-    fix: z.string(),
-  })),
+  results: z.array(Result),
+  ai_feature: z.boolean(),
+  ai_results: z.array(Result),
   top_fixes: z.array(z.string()),
   questions: z.array(z.string()),
 });
@@ -35,11 +40,13 @@ const SYSTEM = [
   '1. Decide the document type unless the user names it: "prd" (PRD, spec, one-pager), "prototype" (a prototype described by screens, flows or its build prompt) or "eval_plan" (how an AI feature will be evaluated).',
   "2. Judge EVERY standard for that type, and only that type. Verdicts: meets (clearly done, you can point to it), partly (gestured at but thin, vague or generic), misses (absent, or the draft does the 'avoid' thing), na (genuinely does not apply; use rarely).",
   "3. Be strict. Generic filler that could describe any product counts as partly at best.",
+  "4. Set ai_feature to true only if the product or feature being specified depends on a model's output (an LLM, a classifier, recommendations, generated content). A draft that was merely written with AI, or an ordinary feature in a company that also uses AI, is false.",
+  `5. If the type is "prd" and ai_feature is true, also judge the draft against these standards and put the verdicts in ai_results, never in results: ${AI_PRD_IDS.join(", ")}. A PRD doesn't need the full eval plan, so a short, specific commitment meets the standard. A vague promise to test, or a pointer to a plan with no detail, is partly at best. In every other case ai_results is empty.`,
   "",
   "Fields:",
   "- evidence: a short exact excerpt (under 20 words) copied from the draft that supports the verdict, or an empty string if nothing in the draft addresses it.",
   "- fix: for partly/misses, one or two concrete sentences saying exactly what to change in THIS draft (a rewritten line, a section to add, a test case). Empty for meets/na.",
-  "- top_fixes: ids of the 3 highest-impact partly/misses standards, most important first.",
+  "- top_fixes: ids of the 3 highest-impact partly/misses standards in results (not ai_results), most important first.",
   "- questions: 3 pointed questions a sharp reviewer would ask that the draft cannot answer yet.",
   "- summary: one sentence naming the single biggest reason for the verdict.",
   "",
@@ -88,6 +95,8 @@ export async function reviewDraft(draft, type, opts = {}) {
   // Keep only standards that exist for the detected type, so the page never shows an invented standard.
   const valid = new Set(CRITERIA.filter((c) => c.artifact === out.artifact).map((c) => c.id));
   out.results = out.results.filter((r) => valid.has(r.id));
+  const aiValid = new Set(out.artifact === "prd" && out.ai_feature ? AI_PRD_IDS : []);
+  out.ai_results = out.ai_results.filter((r) => aiValid.delete(r.id)); // delete() also drops repeats
   out.top_fixes = out.top_fixes.filter((id) => valid.has(id));
   return out;
 }

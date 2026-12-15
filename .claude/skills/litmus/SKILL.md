@@ -1,6 +1,6 @@
 ---
 name: litmus
-description: Test a PM's PRD, prototype or AI-feature eval plan, whether written by hand or with AI, against 60 standards set by product leaders, before it goes to stakeholders. Gives a verdict (passes, borderline or not yet), an AI slop check and the top fixes, each backed by the expert who set the standard with a link to the clip. Use on "/litmus", "litmus test this", "review my PRD/prototype/eval plan", "is this slop", "is this ready to send".
+description: Test a PM's PRD, prototype or AI-feature eval plan, whether written by hand or with AI, against 61 standards set by product leaders, before it goes to stakeholders. Gives a verdict (passes, borderline or not yet), an AI slop check and the top fixes, each backed by the expert who set the standard with a link to the clip. Use on "/litmus", "litmus test this", "review my PRD/prototype/eval plan", "is this slop", "is this ready to send".
 ---
 
 # Litmus
@@ -53,6 +53,19 @@ Score: Meets = 1, Partly = 0.5, N/A excluded. The pass mark is 75% of the standa
   the standards that would settle it.
 - **Passes** if the score is more than 1 point above the pass mark, otherwise **Not yet**.
 
+### PRDs for AI features
+
+If the draft is a `prd` and the feature depends on a model's output (an LLM, a classifier, generated content), also
+judge it against the standards marked `"ai_prd": true`. They come from the eval plan set:
+
+```bash
+python3 -c "import json,sys; print(json.dumps([x for x in json.load(open(sys.argv[1])) if x.get('ai_prd')],indent=1))" .claude/skills/litmus/criteria.json
+```
+
+A PRD doesn't need the full eval plan, so a short, specific commitment Meets. A vague promise to test is Partly at best.
+Score these on their own (e.g. 1.5 / 6). They never change the PRD's score or verdict. A draft that was only written
+with AI doesn't count as an AI feature.
+
 ## 5. Report in this shape
 
 **Verdict.** One line: `Passes`, `Borderline` or `Not yet`, the score (e.g. 9.5 / 14), and the single biggest reason.
@@ -64,6 +77,9 @@ Score: Meets = 1, Partly = 0.5, N/A excluded. The pass mark is 75% of the standa
 - The concrete fix, written for this draft (a rewritten line, a section to add, a test case to write).
 - **What the expert says:** the expert's name, the date, the exact `quote` from `criteria.json` in quotation marks,
   and the `clip` link. This is the evidence behind the fix, so always include it.
+
+**AI feature check.** Only for a PRD about an AI feature: the separate score, then each standard with its verdict, the
+fix, and one expert quote with its clip.
 
 **Newer standards you're missing.** Missed standards whose `era` is `2026`, one line each. Experts only started
 asking for these in 2026, so a draft that would have passed earlier can fail on them now. Skip if none.
